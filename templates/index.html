@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rajlakshmi Jewellers - Advanced Inventory Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --rajlakshmi-gold: #FFD700;
+            --rajlakshmi-dark-gold: #DAA520;
+            --rajlakshmi-purple: #6A4C93;
+            --rajlakshmi-rose: #C06C84;
+            --rajlakshmi-bg: #FFF8DC;
+            --rajlakshmi-success: #28a745;
+            --rajlakshmi-info: #17a2b8;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--rajlakshmi-bg) 0%, #FFF 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        .navbar-rajlakshmi {
+            background: linear-gradient(90deg, var(--rajlakshmi-purple), var(--rajlakshmi-rose));
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+        }
+
+        .brand-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--rajlakshmi-gold) !important;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .card-rajlakshmi {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .card-rajlakshmi:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+        }
+
+        .btn-rajlakshmi {
+            background: linear-gradient(45deg, var(--rajlakshmi-gold), var(--rajlakshmi-dark-gold));
+            border: none;
+            color: #333;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-rajlakshmi:hover {
+            background: linear-gradient(45deg, var(--rajlakshmi-dark-gold), var(--rajlakshmi-gold));
+            color: #000;
+            transform: translateY(-2px);
+        }
+
+        .product-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid var(--rajlakshmi-gold);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--rajlakshmi-purple) 0%, var(--rajlakshmi-rose) 100%);
+            color: white;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px) scale(1.02);
+        }
+
+        .dashboard-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .profit-card {
+            background: linear-gradient(135deg, var(--rajlakshmi-success) 0%, #20c997 100%);
+            color: white;
+        }
+
+        .cost-card {
+            background: linear-gradient(135deg, var(--rajlakshmi-info) 0%, #6f42c1 100%);
+            color: white;
+        }
+
+        .nav-pills .nav-link.active {
+            background: linear-gradient(45deg, var(--rajlakshmi-gold), var(--rajlakshmi-dark-gold));
+            color: #333;
+            font-weight: bold;
+        }
+
+        .nav-pills .nav-link {
+            color: var(--rajlakshmi-purple);
+            font-weight: 500;
+        }
+
+        .profit-margin {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .customer-group-badge {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .customer-regular { background: #6c757d; color: white; }
+        .customer-premium { background: #007bff; color: white; }
+        .customer-vip { background: #dc3545; color: white; }
+
+        .barcode-input {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-align: center;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 2px dashed var(--rajlakshmi-gold);
+        }
+
+        .merchant-discount-section {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 193, 7, 0.05));
+            border: 2px dashed #ffc107;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .email-status {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .email-sent { background: #d4edda; color: #155724; }
+        .email-pending { background: #fff3cd; color: #856404; }
+
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .desktop-table { display: none; }
+            .mobile-product-card { display: block; }
+            .product-image { width: 60px; height: 60px; }
+            .dashboard-icon { font-size: 2.5rem; }
+            .brand-logo { font-size: 1.2rem; }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-product-card { display: none; }
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,215,0,.3);
+            border-radius: 50%;
+            border-top-color: var(--rajlakshmi-gold);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            background: linear-gradient(45deg, var(--rajlakshmi-gold), var(--rajlakshmi-dark-gold));
+            color: #333;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .alert-custom {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 350px;
+            border-radius: 12px;
+        }
+
+        .scanner-container {
+            border: 2px dashed #6c757d;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .scanner-active {
+            border-color: var(--rajlakshmi-gold);
+            background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(218,165,32,0.1));
+            box-shadow: 0 0 20px rgba(255,215,0,0.3);
+        }
+
+        #reader {
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .cart-item {
+            border-left: 4px solid var(--rajlakshmi-rose);
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .bill-header {
+            background: linear-gradient(90deg, var(--rajlakshmi-purple), var(--rajlakshmi-rose));
+            color: white;
+            padding: 20px;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .image-upload-area {
+            border: 2px dashed var(--rajlakshmi-gold);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            background: rgba(255,215,0,0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .image-upload-area:hover {
+            background: rgba(255,215,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-rajlakshmi mb-4 no-print">
+        <div class="container">
+            <a class="navbar-brand brand-logo" href="#">
+                <i class="fas fa-gem me-2"></i>
+                <strong>🌟 RAJLAKSHMI JEWELLERS 🌟</strong>
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="nav-link text-light">
+                    <i class="fas fa-user-crown me-1"></i>Admin
+                </span>
+                <span class="nav-link text-light" id="current-time"></span>
+                <a href="/logout" class="nav-link text-light">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Alert Container -->
+    <div id="alert-container"></div>
+
+    <!-- Main Container -->
+    <div class="container-fluid">
+        <!-- Enhanced Tab Navigation -->
+        <ul class="nav nav-pills mb-4 justify-content-center no-print" id="mainTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active me-2" id="dashboard-tab" data-bs-toggle="pill" data-bs-target="#dashboard" type="button">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link me-2" id="products-tab" data-bs-toggle="pill" data-bs-target="#products" type="button">
+                    <i class="fas fa-gem"></i> Products
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link me-2" id="add-product-tab" data-bs-toggle="pill" data-bs-target="#add-product" type="button">
+                    <i class="fas fa-plus-circle"></i> Add Product
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link me-2" id="customers-tab" data-bs-toggle="pill" data-bs-target="#customers" type="button">
+                    <i class="fas fa-users"></i> Customers
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link me-2" id="billing-tab" data-bs-toggle="pill" data-bs-target="#billing" type="button">
+                    <i class="fas fa-cash-register"></i> Billing
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="reports-tab" data-bs-toggle="pill" data-bs-target="#reports" type="button">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="mainTabsContent">
+            <!-- Enhanced Dashboard Tab -->
+            <div class="tab-pane fade show active" id="dashboard" role="tabpanel">
+                <div class="row">
+                    <!-- Primary Stats -->
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="card card-rajlakshmi stat-card text-center" onclick="showDetailModal('products')">
+                            <div class="card-body">
+                                <i class="fas fa-gem dashboard-icon"></i>
+                                <h3 id="total-products">0</h3>
+                                <p class="mb-0">Total Products</p>
+                                <small class="opacity-75">Click for details</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="card card-rajlakshmi cost-card text-center" onclick="showDetailModal('cost')">
+                            <div class="card-body">
+                                <i class="fas fa-coins dashboard-icon"></i>
+                                <h3 id="total-cost">₹0</h3>
+                                <p class="mb-0">Total Investment</p>
+                                <small class="opacity-75">Cost price inventory</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="card card-rajlakshmi stat-card text-center" onclick="showDetailModal('value')">
+                            <div class="card-body">
+                                <i class="fas fa-rupee-sign dashboard-icon"></i>
+                                <h3 id="total-value">₹0</h3>
+                                <p class="mb-0">Inventory Value</p>
+                                <small class="opacity-75">Selling price inventory</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="card card-rajlakshmi profit-card text-center" onclick="showDetailModal('profit')">
+                            <div class="card-body">
+                                <i class="fas fa-chart-line dashboard-icon"></i>
+                                <h3 id="potential-profit">₹0</h3>
+                                <p class="mb-0">Potential Profit</p>
+                                <small class="opacity-75">If all sold at MRP</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Stats -->
+                <div class="row">
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="card card-rajlakshmi">
+                            <div class="card-header bg-warning text-dark">
+                                <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Stock Alerts</h6>
+                            </div>
+                            <div class="card-body">
+                                <h4 id="low-stock" class="text-warning">0</h4>
+                                <p class="mb-0">Low Stock Items</p>
+                                <small class="text-muted">Items with ≤ 5 quantity</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="card card-rajlakshmi">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0"><i class="fas fa-calendar-day me-2"></i>Today's Sales</h6>
+                            </div>
+                            <div class="card-body">
+                                <h4 id="today-sales" class="text-success">0</h4>
+                                <p class="mb-0">Sales Today</p>
+                                <small class="text-muted">Transactions completed</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="card card-rajlakshmi">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0"><i class="fas fa-calendar-month me-2"></i>Monthly Revenue</h6>
+                            </div>
+                            <div class="card-body">
+                                <h4 id="monthly-revenue" class="text-info">₹0</h4>
+                                <p class="mb-0">Last 30 Days</p>
+                                <small class="text-muted">Total revenue</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="card card-rajlakshmi">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0"><i class="fas fa-hand-holding-usd me-2"></i>Monthly Profit</h6>
+                            </div>
+                            <div class="card-body">
+                                <h4 id="monthly-profit" class="text-primary">₹0</h4>
+                                <p class="mb-0">Net Profit</p>
+                                <small class="text-muted">After all discounts</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Groups Chart -->
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="card card-rajlakshmi">
+                            <div class="card-header bg-secondary text-white">
+                                <h6 class="mb-0"><i class="fas fa-users me-2"></i>Customer Groups</h6>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="customerGroupChart" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <div class="card card-rajlakshmi">
+                            <div class="card-header bg-dark text-white">
+                                <h6 class="mb-0"><i class="fas fa-crown me-2"></i>Top Products</h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="top-products-list">
+                                    <p class="text-muted">Loading...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Products Tab -->
+            <div class="tab-pane fade" id="products" role="tabpanel">
+                <div class="card card-rajlakshmi">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-gem me-2"></i>Rajlakshmi Product Inventory</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Filters -->
+                        <div class="row mb-3">
+                            <div class="col-lg-3 col-md-4 col-sm-6 mb-2">
+                                <input type="text" class="form-control" id="search-products" placeholder="Search products...">
+                            </div>
+                            <div class="col-lg-2 col-md-3 col-sm-6 mb-2">
+                                <select class="form-control" id="filter-category">
+                                    <option value="">All Categories</option>
+                                    <option value="Rings">Rings</option>
+                                    <option value="Necklaces">Necklaces</option>
+                                    <option value="Earrings">Earrings</option>
+                                    <option value="Bracelets">Bracelets</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-2 col-md-3 col-sm-6 mb-2">
+                                <select class="form-control" id="sort-products">
+                                    <option value="name">Sort by Name</option>
+                                    <option value="selling_price">Sort by Price</option>
+                                    <option value="profit_margin">Sort by Profit</option>
+                                    <option value="quantity">Sort by Stock</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-2 col-md-2 col-sm-6 mb-2">
+                                <button class="btn btn-rajlakshmi w-100" onclick="loadProducts()">
+                                    <i class="fas fa-refresh"></i> Refresh
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Desktop Table View -->
+                        <div class="table-responsive desktop-table">
+                            <table class="table table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Image</th>
+                                        <th>Name</th>
+                                        <th>Category</th>
+                                        <th>Cost Price</th>
+                                        <th>Selling Price</th>
+                                        <th>Profit Margin</th>
+                                        <th>Stock</th>
+                                        <th>Barcode</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="products-table-body">
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Mobile Card View -->
+                        <div class="mobile-product-card" id="mobile-products-container">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Add Product Tab -->
+            <div class="tab-pane fade" id="add-product" role="tabpanel">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8 col-md-10">
+                        <div class="card card-rajlakshmi">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Add New Product to Rajlakshmi Collection</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="add-product-form">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="product-name" class="form-label">Product Name *</label>
+                                            <input type="text" class="form-control" id="product-name" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="product-category" class="form-label">Category *</label>
+                                            <select class="form-control" id="product-category" required>
+                                                <option value="">Select Category</option>
+                                                <option value="Rings">Rings</option>
+                                                <option value="Necklaces">Necklaces</option>
+                                                <option value="Earrings">Earrings</option>
+                                                <option value="Bracelets">Bracelets</option>
+                                                <option value="Watches">Watches</option>
+                                                <option value="Pendants">Pendants</option>
+                                                <option value="Chains">Chains</option>
+                                                <option value="Bangles">Bangles</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="product-description" class="form-label">Description</label>
+                                        <textarea class="form-control" id="product-description" rows="3" placeholder="Describe the jewelry piece..."></textarea>
+                                    </div>
+
+                                    <!-- Enhanced Pricing Section -->
+                                    <div class="row">
+                                        <div class="col-md-3 mb-3">
+                                            <label for="product-cost-price" class="form-label">Cost Price (₹) *</label>
+                                            <input type="number" class="form-control" id="product-cost-price" step="0.01" required onchange="calculateProfitMargin()">
+                                            <small class="text-muted">Purchase/Manufacturing cost</small>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label for="product-selling-price" class="form-label">Selling Price (₹) *</label>
+                                            <input type="number" class="form-control" id="product-selling-price" step="0.01" required onchange="calculateProfitMargin()">
+                                            <small class="text-muted">MRP/Selling price</small>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label for="product-quantity" class="form-label">Quantity *</label>
+                                            <input type="number" class="form-control" id="product-quantity" required>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <label class="form-label">Profit Margin</label>
+                                            <div class="form-control" id="profit-margin-display" style="background: #f8f9fa; text-align: center; font-weight: bold;">
+                                                0%
+                                            </div>
+                                            <small class="text-muted">Auto-calculated</small>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="product-barcode" class="form-label">Barcode</label>
+                                        <input type="text" class="form-control" id="product-barcode" placeholder="Auto-generated (RAJ######)">
+                                    </div>
+
+                                    <!-- Image Upload Section -->
+                                    <div class="mb-4">
+                                        <label class="form-label">Product Image</label>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="image-upload-area" onclick="triggerFileUpload()">
+                                                    <i class="fas fa-camera fa-3x mb-3" style="color: var(--rajlakshmi-gold);"></i>
+                                                    <p><strong>Upload from Device</strong></p>
+                                                    <p class="text-muted mb-0">Click to select image</p>
+                                                    <small class="text-muted">PNG, JPG, JPEG, GIF, WEBP (Max 16MB)</small>
+                                                </div>
+                                                <input type="file" id="product-image-file" accept="image/*" style="display: none;" onchange="handleImageUpload()">
+                                                <div id="image-preview-container" style="display: none;">
+                                                    <img id="image-preview" class="image-preview" alt="Preview">
+                                                    <div class="mt-2">
+                                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeImage()">
+                                                            <i class="fas fa-trash"></i> Remove
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label for="product-image-url" class="form-label">Or Image URL</label>
+                                                <input type="url" class="form-control" id="product-image-url" placeholder="https://example.com/image.jpg">
+                                                <small class="text-muted">Enter image URL as alternative</small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="text-end">
+                                        <button type="button" class="btn btn-outline-secondary me-2" onclick="clearProductForm()">
+                                            <i class="fas fa-eraser"></i> Clear
+                                        </button>
+                                        <button type="submit" class="btn btn-rajlakshmi">
+                                            <i class="fas fa-save"></i> Add to Inventory
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Customers Tab -->
+            <div class="tab-pane fade" id="customers" role="tabpanel">
+                <div class="card card-rajlakshmi">
+                    <div class="card-header bg-primary text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-users me-2"></i>Rajlakshmi Customer Management</h5>
+                            <div>
+                                <button class="btn btn-outline-light btn-sm me-2" onclick="showCustomerGroups()">
+                                    <i class="fas fa-layer-group me-1"></i>View Groups
+                                </button>
+                                <button class="btn btn-rajlakshmi btn-sm" onclick="showAddCustomerModal()">
+                                    <i class="fas fa-plus me-1"></i>Add Customer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Phone</th>
+                                        <th>Email</th>
+                                        <th>Group</th>
+                                        <th>Total Purchases</th>
+                                        <th>Orders</th>
+                                        <th>Last Visit</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="customers-table-body">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Billing Tab -->
+            <div class="tab-pane fade" id="billing" role="tabpanel">
+                <div class="row">
+                    <!-- Barcode Scanner & Product Search -->
+                    <div class="col-lg-4 col-md-5">
+                        <div class="card card-rajlakshmi mb-3">
+                            <div class="card-header bg-warning text-dark">
+                                <h6 class="mb-0"><i class="fas fa-qrcode me-2"></i>Barcode Scanner</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="scanner-container mb-3" id="scanner-container">
+                                    <div id="reader" style="display: none;"></div>
+                                    <div id="scanner-placeholder">
+                                        <i class="fas fa-camera fa-3x mb-3 text-muted"></i>
+                                        <p class="text-muted mb-3">Camera or Scanner Machine</p>
+                                        <button class="btn btn-rajlakshmi btn-sm" onclick="startBarcodeScanner()">
+                                            <i class="fas fa-camera me-1"></i>Start Camera
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Barcode Scanner/Manual Entry</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control barcode-input" id="manual-barcode" 
+                                               placeholder="Scan or type barcode" 
+                                               onkeypress="handleBarcodeInput(event)"
+                                               autocomplete="off">
+                                        <button class="btn btn-rajlakshmi" onclick="searchByBarcode()">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                    </div>
+                                    <small class="text-muted">Compatible with USB barcode scanners</small>
+                                </div>
+
+                                <button class="btn btn-outline-secondary btn-sm w-100" onclick="stopBarcodeScanner()">
+                                    <i class="fas fa-stop me-1"></i>Stop Scanner
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Customer Info -->
+                        <div class="card card-rajlakshmi">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0"><i class="fas fa-user me-2"></i>Customer Information</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-2">
+                                    <input type="text" class="form-control form-control-sm" id="customer-name" placeholder="Customer Name">
+                                </div>
+                                <div class="mb-2">
+                                    <input type="tel" class="form-control form-control-sm" id="customer-phone" placeholder="Phone (+91-##########)">
+                                </div>
+                                <div class="mb-2">
+                                    <input type="email" class="form-control form-control-sm" id="customer-email" placeholder="Email for receipt">
+                                    <small class="text-muted">📧 Thank you email will be sent</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cart -->
+                    <div class="col-lg-8 col-md-7">
+                        <div class="card card-rajlakshmi">
+                            <div class="bill-header">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h5><i class="fas fa-gem me-2"></i>🌟 RAJLAKSHMI JEWELLERS 🌟</h5>
+                                        <p class="mb-0">Premium Gold & Diamond Jewelry</p>
+                                        <p class="mb-0">123 Diamond Street, Mumbai - 400001</p>
+                                        <p class="mb-0">Phone: +91-98765-43210</p>
+                                    </div>
+                                    <div class="col-md-6 text-end">
+                                        <h6>Bill No: <span id="bill-number">-</span></h6>
+                                        <p class="mb-0">Date: <span id="bill-date">-</span></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <h6>Selected Items:</h6>
+                                <div id="cart-items" class="mb-3">
+                                    <p class="text-muted">No items in cart</p>
+                                </div>
+
+                                <hr>
+
+                                <!-- Enhanced Bill Summary with Merchant Discount -->
+                                <div class="row">
+                                    <div class="col-md-8"></div>
+                                    <div class="col-md-4">
+                                        <table class="table table-sm">
+                                            <tr>
+                                                <td>Subtotal:</td>
+                                                <td class="text-end" id="bill-subtotal">₹0.00</td>
+                                            </tr>
+                                            <tr>
+                                                <td>GST (18%):</td>
+                                                <td class="text-end" id="bill-tax">₹0.00</td>
+                                            </tr>
+                                            <tr>
+                                                <td>Discount:</td>
+                                                <td class="text-end">
+                                                    <input type="number" class="form-control form-control-sm text-end" id="discount-amount" value="0" step="0.01" onchange="updateBillTotal()">
+                                                </td>
+                                            </tr>
+                                        </table>
+
+                                        <!-- Merchant Discount Section -->
+                                        <div class="merchant-discount-section">
+                                            <h6 class="text-warning"><i class="fas fa-percent me-1"></i>Merchant Discount</h6>
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text">₹</span>
+                                                <input type="number" class="form-control text-end" id="merchant-discount" value="0" step="0.01" onchange="updateBillTotal()">
+                                                <span class="input-group-text">Store Discount</span>
+                                            </div>
+                                            <small class="text-muted">Discount given by shopkeeper</small>
+                                        </div>
+
+                                        <table class="table table-sm">
+                                            <tr class="fw-bold border-top">
+                                                <td>Total:</td>
+                                                <td class="text-end" id="bill-total">₹0.00</td>
+                                            </tr>
+                                        </table>
+
+                                        <div class="d-grid gap-2">
+                                            <button class="btn btn-success" onclick="completeSale()">
+                                                <i class="fas fa-check"></i> Complete Sale & Send Email
+                                            </button>
+                                            <button class="btn btn-outline-primary" onclick="printBill()">
+                                                <i class="fas fa-print"></i> Print Bill
+                                            </button>
+                                            <button class="btn btn-outline-secondary" onclick="clearCart()">
+                                                <i class="fas fa-trash"></i> Clear Cart
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Reports Tab -->
+            <div class="tab-pane fade" id="reports" role="tabpanel">
+                <div class="card card-rajlakshmi">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Rajlakshmi Profit & Loss Reports</h5>
+                    </div>
+                    <div class="card-body">
+                        <!-- Report Filters -->
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <label for="report-start-date" class="form-label">Start Date</label>
+                                <input type="date" class="form-control" id="report-start-date">
+                            </div>
+                            <div class="col-md-3">
+                                <label for="report-end-date" class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="report-end-date">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">&nbsp;</label>
+                                <button class="btn btn-rajlakshmi w-100" onclick="generateProfitReport()">
+                                    <i class="fas fa-chart-line me-1"></i>Generate Report
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">&nbsp;</label>
+                                <button class="btn btn-outline-success w-100" onclick="exportReport()">
+                                    <i class="fas fa-download me-1"></i>Export CSV
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Report Results -->
+                        <div id="report-results" style="display: none;">
+                            <div class="row mb-4">
+                                <div class="col-md-3">
+                                    <div class="card bg-info text-white">
+                                        <div class="card-body text-center">
+                                            <h4 id="report-revenue">₹0</h4>
+                                            <p class="mb-0">Total Revenue</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card bg-warning text-dark">
+                                        <div class="card-body text-center">
+                                            <h4 id="report-cost">₹0</h4>
+                                            <p class="mb-0">Total Investment</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card bg-success text-white">
+                                        <div class="card-body text-center">
+                                            <h4 id="report-gross-profit">₹0</h4>
+                                            <p class="mb-0">Gross Profit</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card bg-primary text-white">
+                                        <div class="card-body text-center">
+                                            <h4 id="report-net-profit">₹0</h4>
+                                            <p class="mb-0">Net Profit</p>
+                                            <small id="profit-margin-percent"></small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Detailed Sales Report</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped" id="sales-report-table">
+                                            <thead class="table-dark">
+                                                <tr>
+                                                    <th>Bill No</th>
+                                                    <th>Date</th>
+                                                    <th>Customer</th>
+                                                    <th>Revenue</th>
+                                                    <th>Cost</th>
+                                                    <th>Gross Profit</th>
+                                                    <th>Merchant Discount</th>
+                                                    <th>Net Profit</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="sales-report-body">
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Modals -->
+
+    <!-- Customer Modal -->
+    <div class="modal fade" id="customerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="customer-form">
+                        <div class="mb-3">
+                            <label for="modal-customer-name" class="form-label">Customer Name *</label>
+                            <input type="text" class="form-control" id="modal-customer-name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="modal-customer-phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="modal-customer-phone" placeholder="+91-##########">
+                            <small class="text-muted">Used for customer grouping</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="modal-customer-email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="modal-customer-email">
+                            <small class="text-muted">For sending thank you emails</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="modal-customer-address" class="form-label">Address</label>
+                            <textarea class="form-control" id="modal-customer-address" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-rajlakshmi" onclick="saveCustomer()">
+                        <i class="fas fa-save"></i> Save Customer
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div class="modal fade" id="editProductModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="edit-product-form">
+                        <input type="hidden" id="edit-product-id">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="edit-product-name" class="form-label">Product Name *</label>
+                                <input type="text" class="form-control" id="edit-product-name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit-product-category" class="form-label">Category *</label>
+                                <select class="form-control" id="edit-product-category" required>
+                                    <option value="">Select Category</option>
+                                    <option value="Rings">Rings</option>
+                                    <option value="Necklaces">Necklaces</option>
+                                    <option value="Earrings">Earrings</option>
+                                    <option value="Bracelets">Bracelets</option>
+                                    <option value="Watches">Watches</option>
+                                    <option value="Pendants">Pendants</option>
+                                    <option value="Chains">Chains</option>
+                                    <option value="Bangles">Bangles</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-product-description" class="form-label">Description</label>
+                            <textarea class="form-control" id="edit-product-description" rows="3"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <label for="edit-product-cost-price" class="form-label">Cost Price (₹) *</label>
+                                <input type="number" class="form-control" id="edit-product-cost-price" step="0.01" required onchange="calculateEditProfitMargin()">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="edit-product-selling-price" class="form-label">Selling Price (₹) *</label>
+                                <input type="number" class="form-control" id="edit-product-selling-price" step="0.01" required onchange="calculateEditProfitMargin()">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label for="edit-product-quantity" class="form-label">Quantity *</label>
+                                <input type="number" class="form-control" id="edit-product-quantity" required>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Profit Margin</label>
+                                <div class="form-control" id="edit-profit-margin-display" style="background: #f8f9fa; text-align: center; font-weight: bold;">
+                                    0%
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-product-barcode" class="form-label">Barcode</label>
+                            <input type="text" class="form-control" id="edit-product-barcode">
+                        </div>
+                        <div class="mb-3">
+                            <label for="edit-product-image" class="form-label">Image URL</label>
+                            <input type="url" class="form-control" id="edit-product-image">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-rajlakshmi" onclick="updateProduct()">
+                        <i class="fas fa-save"></i> Update Product
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Detail Modal -->
+    <div class="modal fade" id="dashboardDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="detail-modal-title">Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="detail-modal-body">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Groups Modal -->
+    <div class="modal fade" id="customerGroupsModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Customer Groups by Phone Number</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="customer-groups-body">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Global variables
+        let products = [];
+        let customers = [];
+        let cart = [];
+        let currentBillNumber = 1;
+        let dashboardData = {};
+        const taxRate = 0.18; // 18% GST for India
+        let html5QrcodeScanner = null;
+        let isScanning = false;
+        let uploadedImageFilename = null;
+        let customerGroupChart = null;
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            updateTime();
+            setInterval(updateTime, 1000);
+            loadDashboardStats();
+            loadProducts();
+            loadCustomers();
+            generateBillNumber();
+
+            // Add form submit handlers
+            document.getElementById('add-product-form').addEventListener('submit', handleAddProduct);
+            document.getElementById('edit-product-form').addEventListener('submit', handleEditProduct);
+
+            // Add search and filter handlers
+            document.getElementById('search-products').addEventListener('input', filterProducts);
+            document.getElementById('filter-category').addEventListener('change', filterProducts);
+            document.getElementById('sort-products').addEventListener('change', sortProducts);
+
+            // Set default dates for reports
+            const today = new Date().toISOString().split('T')[0];
+            const monthAgo = new Date(Date.now() - 30*24*60*60*1000).toISOString().split('T')[0];
+            document.getElementById('report-end-date').value = today;
+            document.getElementById('report-start-date').value = monthAgo;
+
+            // Focus on barcode input for hardware scanners
+            document.getElementById('manual-barcode').focus();
+        });
+
+        // Enhanced alert function
+        function showAlert(message, type = 'info') {
+            const alertContainer = document.getElementById('alert-container');
+            const alertId = 'alert-' + Date.now();
+
+            const alertTypeClass = {
+                'success': 'alert-success',
+                'danger': 'alert-danger', 
+                'warning': 'alert-warning',
+                'info': 'alert-info'
+            }[type] || 'alert-info';
+
+            const alertIcon = {
+                'success': 'fas fa-check-circle',
+                'danger': 'fas fa-exclamation-triangle',
+                'warning': 'fas fa-exclamation-circle', 
+                'info': 'fas fa-info-circle'
+            }[type] || 'fas fa-info-circle';
+
+            const alert = document.createElement('div');
+            alert.id = alertId;
+            alert.className = `alert ${alertTypeClass} alert-dismissible fade show alert-custom`;
+            alert.innerHTML = `
+                <i class="${alertIcon} me-2"></i>${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            alertContainer.appendChild(alert);
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                const alertElement = document.getElementById(alertId);
+                if (alertElement) {
+                    const bsAlert = new bootstrap.Alert(alertElement);
+                    bsAlert.close();
+                }
+            }, 5000);
+        }
+
+        // Update current time
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleTimeString();
+            document.getElementById('bill-date').textContent = now.toLocaleDateString() + ' ' + now.toLocaleTimeString();
+        }
+
+        // Enhanced dashboard statistics
+        function loadDashboardStats() {
+            fetch('/api/dashboard')
+                .then(response => response.json())
+                .then(data => {
+                    dashboardData = data;
+
+                    document.getElementById('total-products').textContent = data.total_products;
+                    document.getElementById('total-cost').textContent = '₹' + data.total_inventory_cost.toLocaleString('en-IN', {maximumFractionDigits: 0});
+                    document.getElementById('total-value').textContent = '₹' + data.total_inventory_value.toLocaleString('en-IN', {maximumFractionDigits: 0});
+                    document.getElementById('potential-profit').textContent = '₹' + data.potential_profit.toLocaleString('en-IN', {maximumFractionDigits: 0});
+                    document.getElementById('low-stock').textContent = data.low_stock_items;
+                    document.getElementById('today-sales').textContent = data.today_sales || 0;
+                    document.getElementById('monthly-revenue').textContent = '₹' + (data.monthly_revenue || 0).toLocaleString('en-IN', {maximumFractionDigits: 0});
+                    document.getElementById('monthly-profit').textContent = '₹' + (data.monthly_profit || 0).toLocaleString('en-IN', {maximumFractionDigits: 0});
+
+                    updateCustomerGroupChart(data.customer_groups);
+                    updateTopProductsList(data.top_products);
+                })
+                .catch(error => {
+                    console.error('Error loading dashboard stats:', error);
+                    showAlert('Error loading dashboard statistics', 'danger');
+                });
+        }
+
+        // Update customer group chart
+        function updateCustomerGroupChart(groups) {
+            const ctx = document.getElementById('customerGroupChart').getContext('2d');
+
+            if (customerGroupChart) {
+                customerGroupChart.destroy();
+            }
+
+            const labels = groups.map(g => g.group);
+            const data = groups.map(g => g.count);
+            const colors = ['#6c757d', '#007bff', '#dc3545']; // Regular, Premium, VIP
+
+            customerGroupChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update top products list
+        function updateTopProductsList(products) {
+            const container = document.getElementById('top-products-list');
+            if (!products || products.length === 0) {
+                container.innerHTML = '<p class="text-muted">No sales data available</p>';
+                return;
+            }
+
+            container.innerHTML = products.map((product, index) => `
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="badge bg-primary me-2">${index + 1}</span>
+                        <strong>${product.name}</strong>
+                    </div>
+                    <span class="badge bg-success">${product.sold} sold</span>
+                </div>
+            `).join('');
+        }
+
+        // Calculate profit margin for add product form
+        function calculateProfitMargin() {
+            const costPrice = parseFloat(document.getElementById('product-cost-price').value) || 0;
+            const sellingPrice = parseFloat(document.getElementById('product-selling-price').value) || 0;
+
+            if (costPrice > 0 && sellingPrice > 0) {
+                const margin = ((sellingPrice - costPrice) / costPrice) * 100;
+                document.getElementById('profit-margin-display').textContent = margin.toFixed(2) + '%';
+
+                if (margin < 10) {
+                    document.getElementById('profit-margin-display').style.color = '#dc3545';
+                } else if (margin < 30) {
+                    document.getElementById('profit-margin-display').style.color = '#ffc107';
+                } else {
+                    document.getElementById('profit-margin-display').style.color = '#28a745';
+                }
+            } else {
+                document.getElementById('profit-margin-display').textContent = '0%';
+                document.getElementById('profit-margin-display').style.color = '#6c757d';
+            }
+        }
+
+        // Calculate profit margin for edit product form
+        function calculateEditProfitMargin() {
+            const costPrice = parseFloat(document.getElementById('edit-product-cost-price').value) || 0;
+            const sellingPrice = parseFloat(document.getElementById('edit-product-selling-price').value) || 0;
+
+            if (costPrice > 0 && sellingPrice > 0) {
+                const margin = ((sellingPrice - costPrice) / costPrice) * 100;
+                document.getElementById('edit-profit-margin-display').textContent = margin.toFixed(2) + '%';
+
+                if (margin < 10) {
+                    document.getElementById('edit-profit-margin-display').style.color = '#dc3545';
+                } else if (margin < 30) {
+                    document.getElementById('edit-profit-margin-display').style.color = '#ffc107';
+                } else {
+                    document.getElementById('edit-profit-margin-display').style.color = '#28a745';
+                }
+            } else {
+                document.getElementById('edit-profit-margin-display').textContent = '0%';
+                document.getElementById('edit-profit-margin-display').style.color = '#6c757d';
+            }
+        }
+
+        // Handle barcode input (for hardware scanners)
+        function handleBarcodeInput(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                searchByBarcode();
+            }
+        }
+
+        // Enhanced product form handlers
+        function handleAddProduct(e) {
+            e.preventDefault();
+
+            const costPrice = parseFloat(document.getElementById('product-cost-price').value);
+            const sellingPrice = parseFloat(document.getElementById('product-selling-price').value);
+
+            if (sellingPrice < costPrice) {
+                showAlert('Selling price cannot be less than cost price!', 'danger');
+                return;
+            }
+
+            const productData = {
+                name: document.getElementById('product-name').value.trim(),
+                description: document.getElementById('product-description').value.trim(),
+                cost_price: costPrice,
+                selling_price: sellingPrice,
+                quantity: parseInt(document.getElementById('product-quantity').value),
+                category: document.getElementById('product-category').value,
+                barcode: document.getElementById('product-barcode').value.trim(),
+                image_url: document.getElementById('product-image-url').value.trim(),
+                image_filename: uploadedImageFilename || ''
+            };
+
+            if (!productData.name || !productData.category || productData.cost_price <= 0 || productData.selling_price <= 0 || productData.quantity < 0) {
+                showAlert('Please fill in all required fields with valid values', 'danger');
+                return;
+            }
+
+            fetch('/api/products', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(productData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('Product added to Rajlakshmi collection successfully!', 'success');
+                    clearProductForm();
+                    loadProducts();
+                    loadDashboardStats();
+                } else {
+                    showAlert('Error adding product: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('Error adding product: ' + error.message, 'danger');
+            });
+        }
+
+        // Load products
+        function loadProducts() {
+            fetch('/api/products')
+                .then(response => response.json())
+                .then(data => {
+                    products = data;
+                    displayProducts(products);
+                    displayProductsMobile(products);
+                })
+                .catch(error => {
+                    console.error('Error loading products:', error);
+                    showAlert('Error loading products', 'danger');
+                });
+        }
+
+        // Enhanced display products in desktop table
+        function displayProducts(productsToShow) {
+            const tbody = document.getElementById('products-table-body');
+            tbody.innerHTML = '';
+
+            if (productsToShow.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="text-center">No products found</td></tr>';
+                return;
+            }
+
+            productsToShow.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <img src="${product.image_url || 'https://via.placeholder.com/80x80?text=No+Image'}" 
+                             alt="${product.name}" class="product-image" 
+                             onerror="this.src='https://via.placeholder.com/80x80?text=No+Image'">
+                    </td>
+                    <td>
+                        <strong>${product.name}</strong>
+                        <br><small class="text-muted">${product.description || 'No description'}</small>
+                    </td>
+                    <td><span class="badge bg-secondary">${product.category}</span></td>
+                    <td><strong>₹${product.cost_price.toLocaleString('en-IN')}</strong></td>
+                    <td><strong>₹${product.selling_price.toLocaleString('en-IN')}</strong></td>
+                    <td><span class="profit-margin">${product.profit_margin.toFixed(1)}%</span></td>
+                    <td>
+                        <span class="badge ${product.quantity <= 5 ? 'bg-warning' : product.quantity <= 10 ? 'bg-info' : 'bg-success'}">
+                            ${product.quantity}
+                        </span>
+                    </td>
+                    <td><code>${product.barcode}</code></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editProduct(${product.id})" title="Edit Product">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteProduct(${product.id})" title="Delete Product">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Enhanced display products in mobile cards
+        function displayProductsMobile(productsToShow) {
+            const container = document.getElementById('mobile-products-container');
+            container.innerHTML = '';
+
+            if (productsToShow.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted">No products found</div>';
+                return;
+            }
+
+            productsToShow.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'card mb-3';
+                card.innerHTML = `
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-3">
+                                <img src="${product.image_url || 'https://via.placeholder.com/60x60?text=No+Image'}" 
+                                     alt="${product.name}" class="product-image w-100" 
+                                     onerror="this.src='https://via.placeholder.com/60x60?text=No+Image'">
+                            </div>
+                            <div class="col-6">
+                                <h6 class="card-title mb-1">${product.name}</h6>
+                                <p class="card-text mb-1">
+                                    <span class="badge bg-secondary">${product.category}</span>
+                                    <span class="profit-margin ms-1">${product.profit_margin.toFixed(1)}%</span>
+                                </p>
+                                <p class="card-text">
+                                    <small class="text-muted">Cost: ₹${product.cost_price.toLocaleString('en-IN')}</small><br>
+                                    <strong>Price: ₹${product.selling_price.toLocaleString('en-IN')}</strong><br>
+                                    <small class="text-muted">Stock: ${product.quantity} | <code>${product.barcode}</code></small>
+                                </p>
+                            </div>
+                            <div class="col-3 text-end">
+                                <button class="btn btn-sm btn-outline-primary mb-1 w-100" onclick="editProduct(${product.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger w-100" onclick="deleteProduct(${product.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Load customers
+        function loadCustomers() {
+            fetch('/api/customers')
+                .then(response => response.json())
+                .then(data => {
+                    customers = data;
+                    displayCustomers(customers);
+                })
+                .catch(error => {
+                    console.error('Error loading customers:', error);
+                    showAlert('Error loading customers', 'danger');
+                });
+        }
+
+        // Enhanced display customers
+        function displayCustomers(customersToShow) {
+            const tbody = document.getElementById('customers-table-body');
+            tbody.innerHTML = '';
+
+            if (customersToShow.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center">No customers found</td></tr>';
+                return;
+            }
+
+            customersToShow.forEach(customer => {
+                const groupClass = `customer-${customer.customer_group.toLowerCase()}`;
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${customer.name}</strong></td>
+                    <td>${customer.phone || '-'}</td>
+                    <td>${customer.email || '-'}</td>
+                    <td><span class="customer-group-badge ${groupClass}">${customer.customer_group}</span></td>
+                    <td><strong>₹${(customer.total_purchases || 0).toLocaleString('en-IN')}</strong></td>
+                    <td><span class="badge bg-info">${customer.total_orders || 0}</span></td>
+                    <td>${customer.last_visit ? new Date(customer.last_visit).toLocaleDateString() : '-'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="editCustomer(${customer.id})" title="Edit Customer">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteCustomer(${customer.id})" title="Delete Customer">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Show customer groups
+        function showCustomerGroups() {
+            fetch('/api/customers/groups')
+                .then(response => response.json())
+                .then(data => {
+                    const modal = new bootstrap.Modal(document.getElementById('customerGroupsModal'));
+                    const bodyElement = document.getElementById('customer-groups-body');
+
+                    if (data.length === 0) {
+                        bodyElement.innerHTML = '<p class="text-muted">No duplicate phone numbers found</p>';
+                    } else {
+                        bodyElement.innerHTML = data.map(group => `
+                            <div class="card mb-3">
+                                <div class="card-header">
+                                    <h6 class="mb-0">Phone: ${group.phone} (${group.customer_count} customers)</h6>
+                                    <small class="text-muted">Total Spent: ₹${group.total_spent.toLocaleString('en-IN')}</small>
+                                </div>
+                                <div class="card-body">
+                                    ${group.customers.map(customer => `
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <div>
+                                                <strong>${customer.name}</strong>
+                                                <span class="customer-group-badge customer-${customer.customer_group.toLowerCase()} ms-2">
+                                                    ${customer.customer_group}
+                                                </span>
+                                            </div>
+                                            <small class="text-muted">₹${(customer.total_purchases || 0).toLocaleString('en-IN')}</small>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+
+                    modal.show();
+                })
+                .catch(error => {
+                    console.error('Error loading customer groups:', error);
+                    showAlert('Error loading customer groups', 'danger');
+                });
+        }
+
+        // Enhanced sales completion with email
+        function completeSale() {
+            if (cart.length === 0) {
+                showAlert('Cart is empty!', 'warning');
+                return;
+            }
+
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const discountAmount = parseFloat(document.getElementById('discount-amount').value) || 0;
+            const merchantDiscount = parseFloat(document.getElementById('merchant-discount').value) || 0;
+            const taxAmount = (subtotal - discountAmount) * taxRate;
+            const total = subtotal + taxAmount - discountAmount - merchantDiscount;
+
+            const saleData = {
+                customer_name: document.getElementById('customer-name').value.trim(),
+                customer_phone: document.getElementById('customer-phone').value.trim(),
+                customer_email: document.getElementById('customer-email').value.trim(),
+                subtotal: subtotal,
+                tax_amount: taxAmount,
+                discount_amount: discountAmount,
+                merchant_discount: merchantDiscount,
+                total_amount: total,
+                items: cart.map(item => ({
+                    product_id: item.id,
+                    quantity: item.quantity,
+                    unit_price: item.price,
+                    total_price: item.price * item.quantity
+                }))
+            };
+
+            fetch('/api/sales', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(saleData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    let message = `Sale completed successfully! Bill Number: ${data.bill_number}`;
+                    if (data.email_sent) {
+                        message += ` 📧 Thank you email sent to customer.`;
+                    } else if (saleData.customer_email) {
+                        message += ` ⚠️ Email sending failed, but sale completed.`;
+                    }
+
+                    showAlert(message, 'success');
+
+                    // Download receipt
+                    const link = document.createElement('a');
+                    link.href = `/api/sales/${data.sale_id}/receipt`;
+                    link.click();
+
+                    // Clear cart and reset form
+                    clearCart();
+                    clearCustomerInfo();
+                    currentBillNumber++;
+                    generateBillNumber();
+                    loadProducts();
+                    loadDashboardStats();
+                    loadCustomers();
+
+                    // Refocus on barcode input
+                    document.getElementById('manual-barcode').focus();
+                } else {
+                    showAlert('Error completing sale: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('Error completing sale', 'danger');
+            });
+        }
+
+        // Enhanced bill total calculation with merchant discount
+        function updateBillTotal() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const discountAmount = parseFloat(document.getElementById('discount-amount').value) || 0;
+            const merchantDiscount = parseFloat(document.getElementById('merchant-discount').value) || 0;
+            const taxAmount = (subtotal - discountAmount) * taxRate;
+            const total = subtotal + taxAmount - discountAmount - merchantDiscount;
+
+            document.getElementById('bill-subtotal').textContent = '₹' + subtotal.toLocaleString('en-IN', {minimumFractionDigits: 2});
+            document.getElementById('bill-tax').textContent = '₹' + taxAmount.toLocaleString('en-IN', {minimumFractionDigits: 2});
+            document.getElementById('bill-total').textContent = '₹' + total.toLocaleString('en-IN', {minimumFractionDigits: 2});
+        }
+
+        // Generate profit report
+        function generateProfitReport() {
+            const startDate = document.getElementById('report-start-date').value;
+            const endDate = document.getElementById('report-end-date').value;
+
+            if (!startDate || !endDate) {
+                showAlert('Please select both start and end dates', 'warning');
+                return;
+            }
+
+            const url = `/api/reports/profit?start_date=${startDate}&end_date=${endDate}`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        showAlert('Error generating report: ' + data.error, 'danger');
+                        return;
+                    }
+
+                    // Update report summary
+                    document.getElementById('report-revenue').textContent = '₹' + data.financial.total_revenue.toLocaleString('en-IN');
+                    document.getElementById('report-cost').textContent = '₹' + data.financial.total_cost.toLocaleString('en-IN');
+                    document.getElementById('report-gross-profit').textContent = '₹' + data.financial.total_gross_profit.toLocaleString('en-IN');
+                    document.getElementById('report-net-profit').textContent = '₹' + data.financial.total_net_profit.toLocaleString('en-IN');
+                    document.getElementById('profit-margin-percent').textContent = data.financial.profit_margin.toFixed(2) + '% margin';
+
+                    // Update detailed table
+                    const tbody = document.getElementById('sales-report-body');
+                    tbody.innerHTML = '';
+
+                    if (data.sales.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="8" class="text-center">No sales found in selected period</td></tr>';
+                    } else {
+                        data.sales.forEach(sale => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td><code>${sale.bill_number}</code></td>
+                                <td>${sale.date}</td>
+                                <td>${sale.customer_name || 'Walk-in'}</td>
+                                <td>₹${sale.total_amount.toLocaleString('en-IN')}</td>
+                                <td>₹${sale.total_cost.toLocaleString('en-IN')}</td>
+                                <td>₹${sale.gross_profit.toLocaleString('en-IN')}</td>
+                                <td>₹${sale.merchant_discount.toLocaleString('en-IN')}</td>
+                                <td><strong>₹${sale.net_profit.toLocaleString('en-IN')}</strong></td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    }
+
+                    // Show results
+                    document.getElementById('report-results').style.display = 'block';
+                    showAlert('Report generated successfully!', 'success');
+                })
+                .catch(error => {
+                    console.error('Error generating report:', error);
+                    showAlert('Error generating report', 'danger');
+                });
+        }
+
+        // Export report to CSV
+        function exportReport() {
+            const table = document.getElementById('sales-report-table');
+            if (!table || table.rows.length <= 1) {
+                showAlert('No data to export. Generate a report first.', 'warning');
+                return;
+            }
+
+            let csv = '';
+            for (let i = 0; i < table.rows.length; i++) {
+                const row = table.rows[i];
+                const rowData = [];
+                for (let j = 0; j < row.cells.length; j++) {
+                    rowData.push('"' + row.cells[j].textContent.replace(/"/g, '""') + '"');
+                }
+                csv += rowData.join(',') + '\n';
+            }
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rajlakshmi_profit_report_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+
+            showAlert('Report exported successfully!', 'success');
+        }
+
+        // All other functions remain the same as in previous version...
+        // [Previous functions like editProduct, deleteProduct, startBarcodeScanner, etc. would go here]
+        // I'll include the key ones:
+
+        function editProduct(productId) {
+            fetch(`/api/products/${productId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const product = data.product;
+
+                        document.getElementById('edit-product-id').value = product.id;
+                        document.getElementById('edit-product-name').value = product.name;
+                        document.getElementById('edit-product-description').value = product.description || '';
+                        document.getElementById('edit-product-cost-price').value = product.cost_price;
+                        document.getElementById('edit-product-selling-price').value = product.selling_price;
+                        document.getElementById('edit-product-quantity').value = product.quantity;
+                        document.getElementById('edit-product-category').value = product.category;
+                        document.getElementById('edit-product-barcode').value = product.barcode;
+                        document.getElementById('edit-product-image').value = product.image_url || '';
+
+                        calculateEditProfitMargin();
+
+                        new bootstrap.Modal(document.getElementById('editProductModal')).show();
+                    } else {
+                        showAlert('Error loading product details', 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Error loading product details', 'danger');
+                });
+        }
+
+        function updateProduct() {
+            const productId = document.getElementById('edit-product-id').value;
+
+            const costPrice = parseFloat(document.getElementById('edit-product-cost-price').value);
+            const sellingPrice = parseFloat(document.getElementById('edit-product-selling-price').value);
+
+            if (sellingPrice < costPrice) {
+                showAlert('Selling price cannot be less than cost price!', 'danger');
+                return;
+            }
+
+            const productData = {
+                name: document.getElementById('edit-product-name').value.trim(),
+                description: document.getElementById('edit-product-description').value.trim(),
+                cost_price: costPrice,
+                selling_price: sellingPrice,
+                quantity: parseInt(document.getElementById('edit-product-quantity').value),
+                category: document.getElementById('edit-product-category').value,
+                barcode: document.getElementById('edit-product-barcode').value.trim(),
+                image_url: document.getElementById('edit-product-image').value.trim()
+            };
+
+            fetch(`/api/products/${productId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(productData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('Product updated successfully!', 'success');
+                    bootstrap.Modal.getInstance(document.getElementById('editProductModal')).hide();
+                    loadProducts();
+                    loadDashboardStats();
+                } else {
+                    showAlert('Error updating product: ' + data.error, 'danger');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('Error updating product: ' + error.message, 'danger');
+            });
+        }
+
+        // Barcode scanner functions
+        function startBarcodeScanner() {
+            if (isScanning) {
+                stopBarcodeScanner();
+                return;
+            }
+
+            const readerElement = document.getElementById('reader');
+            const placeholderElement = document.getElementById('scanner-placeholder');
+            const containerElement = document.getElementById('scanner-container');
+
+            readerElement.style.display = 'block';
+            placeholderElement.style.display = 'none';
+            containerElement.classList.add('scanner-active');
+
+            html5QrcodeScanner = new Html5Qrcode("reader");
+
+            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+            html5QrcodeScanner.start(
+                { facingMode: "environment" },
+                config,
+                (decodedText, decodedResult) => {
+                    console.log("Barcode scanned:", decodedText);
+                    showAlert(`Barcode scanned: ${decodedText}`, 'info');
+                    searchProductByBarcode(decodedText);
+                    stopBarcodeScanner();
+                },
+                (errorMessage) => {
+                    // Continuous scanning errors - ignore
+                }
+            ).catch(error => {
+                console.error("Error starting scanner:", error);
+                showAlert('Error accessing camera: ' + error, 'danger');
+                stopBarcodeScanner();
+            });
+
+            isScanning = true;
+            showAlert('Camera scanner started. Point camera at barcode.', 'info');
+        }
+
+        function stopBarcodeScanner() {
+            if (html5QrcodeScanner && isScanning) {
+                html5QrcodeScanner.stop().then(() => {
+                    console.log("Scanner stopped");
+                }).catch(error => {
+                    console.error("Error stopping scanner:", error);
+                });
+            }
+
+            const readerElement = document.getElementById('reader');
+            const placeholderElement = document.getElementById('scanner-placeholder');
+            const containerElement = document.getElementById('scanner-container');
+
+            readerElement.style.display = 'none';
+            placeholderElement.style.display = 'block';
+            containerElement.classList.remove('scanner-active');
+
+            isScanning = false;
+        }
+
+        function searchByBarcode() {
+            const barcode = document.getElementById('manual-barcode').value.trim();
+            if (barcode) {
+                searchProductByBarcode(barcode);
+            } else {
+                showAlert('Please enter a barcode (e.g., RAJ000001)', 'warning');
+            }
+        }
+
+        function searchProductByBarcode(barcode) {
+            fetch(`/api/products/search/${barcode}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        addToCart(data.product);
+                        document.getElementById('manual-barcode').value = '';
+                        document.getElementById('manual-barcode').focus(); // Refocus for next scan
+                        showAlert(`${data.product.name} added to cart`, 'success');
+                    } else {
+                        showAlert('Product not found with barcode: ' + barcode, 'warning');
+                        document.getElementById('manual-barcode').select(); // Select text for easy correction
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Error searching product', 'danger');
+                });
+        }
+
+        // Cart management
+        function addToCart(product) {
+            const existingItem = cart.find(item => item.id === product.id);
+
+            if (existingItem) {
+                if (existingItem.quantity < product.quantity) {
+                    existingItem.quantity++;
+                } else {
+                    showAlert('Cannot add more items. Insufficient stock.', 'warning');
+                    return;
+                }
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.selling_price, // Use selling price
+                    quantity: 1,
+                    max_quantity: product.quantity
+                });
+            }
+
+            updateCartDisplay();
+        }
+
+        function updateCartDisplay() {
+            const cartItemsDiv = document.getElementById('cart-items');
+
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = '<p class="text-muted">No items in cart</p>';
+            } else {
+                cartItemsDiv.innerHTML = cart.map(item => `
+                    <div class="card cart-item mb-2">
+                        <div class="card-body py-2">
+                            <div class="row align-items-center">
+                                <div class="col-lg-5 col-md-4 col-sm-12">
+                                    <strong>${item.name}</strong>
+                                    <br><small class="text-muted">₹${item.price.toLocaleString('en-IN')} each</small>
+                                </div>
+                                <div class="col-lg-3 col-md-4 col-sm-6 mt-2 mt-md-0">
+                                    <div class="input-group input-group-sm">
+                                        <button class="btn btn-outline-secondary" onclick="updateCartItemQuantity(${item.id}, -1)">-</button>
+                                        <input type="text" class="form-control text-center" value="${item.quantity}" readonly>
+                                        <button class="btn btn-outline-secondary" onclick="updateCartItemQuantity(${item.id}, 1)">+</button>
+                                    </div>
+                                </div>
+                                <div class="col-lg-3 col-md-3 col-sm-4 text-end mt-2 mt-md-0">
+                                    <strong>₹${(item.price * item.quantity).toLocaleString('en-IN')}</strong>
+                                </div>
+                                <div class="col-lg-1 col-md-1 col-sm-2 text-end mt-2 mt-md-0">
+                                    <button class="btn btn-sm btn-outline-danger" onclick="removeFromCart(${item.id})">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            updateBillTotal();
+        }
+
+        function updateCartItemQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                const newQuantity = item.quantity + change;
+                if (newQuantity > 0 && newQuantity <= item.max_quantity) {
+                    item.quantity = newQuantity;
+                    updateCartDisplay();
+                } else if (newQuantity > item.max_quantity) {
+                    showAlert('Cannot add more items. Insufficient stock.', 'warning');
+                } else if (newQuantity <= 0) {
+                    removeFromCart(productId);
+                }
+            }
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartDisplay();
+        }
+
+        function generateBillNumber() {
+            const billNumber = 'RAJ' + String(currentBillNumber).padStart(5, '0');
+            document.getElementById('bill-number').textContent = billNumber;
+            return billNumber;
+        }
+
+        function clearCart() {
+            cart = [];
+            updateCartDisplay();
+            document.getElementById('discount-amount').value = '0';
+            document.getElementById('merchant-discount').value = '0';
+        }
+
+        function clearCustomerInfo() {
+            document.getElementById('customer-name').value = '';
+            document.getElementById('customer-phone').value = '';
+            document.getElementById('customer-email').value = '';
+        }
+
+        function printBill() {
+            window.print();
+        }
+
+        // Image upload functions
+        function triggerFileUpload() {
+            document.getElementById('product-image-file').click();
+        }
+
+        function handleImageUpload() {
+            const fileInput = document.getElementById('product-image-file');
+            const file = fileInput.files[0];
+
+            if (file) {
+                const uploadArea = document.querySelector('.image-upload-area');
+                uploadArea.innerHTML = '<div class="loading"></div><p>Uploading...</p>';
+
+                const formData = new FormData();
+                formData.append('file', file);
+
+                fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        uploadedImageFilename = data.filename;
+
+                        document.getElementById('image-preview').src = data.url;
+                        document.getElementById('image-preview-container').style.display = 'block';
+                        uploadArea.style.display = 'none';
+
+                        showAlert('Image uploaded successfully!', 'success');
+                    } else {
+                        showAlert('Upload failed: ' + data.error, 'danger');
+                        resetImageUpload();
+                    }
+                })
+                .catch(error => {
+                    console.error('Upload error:', error);
+                    showAlert('Upload failed: ' + error.message, 'danger');
+                    resetImageUpload();
+                });
+            }
+        }
+
+        function removeImage() {
+            uploadedImageFilename = null;
+            document.getElementById('product-image-file').value = '';
+            document.getElementById('image-preview-container').style.display = 'none';
+            document.querySelector('.image-upload-area').style.display = 'block';
+            resetImageUpload();
+        }
+
+        function resetImageUpload() {
+            const uploadArea = document.querySelector('.image-upload-area');
+            uploadArea.innerHTML = `
+                <i class="fas fa-camera fa-3x mb-3" style="color: var(--rajlakshmi-gold);"></i>
+                <p><strong>Upload from Device</strong></p>
+                <p class="text-muted mb-0">Click to select image</p>
+                <small class="text-muted">PNG, JPG, JPEG, GIF, WEBP (Max 16MB)</small>
+            `;
+        }
+
+        function clearProductForm() {
+            document.getElementById('add-product-form').reset();
+            removeImage();
+            uploadedImageFilename = null;
+            document.getElementById('profit-margin-display').textContent = '0%';
+        }
+
+        // Filter and sort functions
+        function filterProducts() {
+            const searchTerm = document.getElementById('search-products').value.toLowerCase();
+            const categoryFilter = document.getElementById('filter-category').value;
+
+            let filtered = products.filter(product => {
+                const matchesSearch = product.name.toLowerCase().includes(searchTerm) ||
+                                    (product.description && product.description.toLowerCase().includes(searchTerm)) ||
+                                    product.barcode.toLowerCase().includes(searchTerm);
+                const matchesCategory = !categoryFilter || product.category === categoryFilter;
+                return matchesSearch && matchesCategory;
+            });
+
+            displayProducts(filtered);
+            displayProductsMobile(filtered);
+        }
+
+        function sortProducts() {
+            const sortBy = document.getElementById('sort-products').value;
+            let sorted = [...products];
+
+            sorted.sort((a, b) => {
+                if (sortBy === 'name') {
+                    return a.name.localeCompare(b.name);
+                } else if (sortBy === 'selling_price') {
+                    return b.selling_price - a.selling_price;
+                } else if (sortBy === 'profit_margin') {
+                    return b.profit_margin - a.profit_margin;
+                } else if (sortBy === 'quantity') {
+                    return a.quantity - b.quantity;
+                }
+            });
+
+            displayProducts(sorted);
+            displayProductsMobile(sorted);
+        }
+
+        function showAddCustomerModal() {
+            document.getElementById('customer-form').reset();
+            new bootstrap.Modal(document.getElementById('customerModal')).show();
+        }
+
+        function saveCustomer() {
+            const customerData = {
+                name: document.getElementById('modal-customer-name').value.trim(),
+                phone: document.getElementById('modal-customer-phone').value.trim(),
+                email: document.getElementById('modal-customer-email').value.trim(),
+                address: document.getElementById('modal-customer-address').value.trim()
+            };
+
+            if (!customerData.name) {
+                showAlert('Customer name is required', 'danger');
+                return;
+            }
+
+            fetch('/api/customers', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(customerData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('Customer added to Rajlakshmi database!', 'success');
+                    loadCustomers();
+                    loadDashboardStats();
+                    bootstrap.Modal.getInstance(document.getElementById('customerModal')).hide();
+                } else {
+                    if (data.existing_customer) {
+                        showAlert(`Customer already exists: ${data.existing_customer.name}`, 'warning');
+                    } else {
+                        showAlert('Error adding customer: ' + data.error, 'danger');
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('Error adding customer', 'danger');
+            });
+        }
+
+        function deleteProduct(productId) {
+            if (confirm('Are you sure you want to remove this product from Rajlakshmi collection?')) {
+                fetch(`/api/products/${productId}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert('Product removed successfully', 'success');
+                        loadProducts();
+                        loadDashboardStats();
+                    } else {
+                        showAlert('Error deleting product: ' + data.error, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Error deleting product', 'danger');
+                });
+            }
+        }
+
+        // Show dashboard detail modal
+        function showDetailModal(type) {
+            const modal = new bootstrap.Modal(document.getElementById('dashboardDetailModal'));
+            const titleElement = document.getElementById('detail-modal-title');
+            const bodyElement = document.getElementById('detail-modal-body');
+
+            switch(type) {
+                case 'products':
+                    titleElement.textContent = 'Product Details';
+                    bodyElement.innerHTML = `
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Total Products: <span class="text-success">${dashboardData.total_products}</span></h6>
+                                <h6>Inventory Value: <span class="text-info">₹${dashboardData.total_inventory_value.toLocaleString('en-IN')}</span></h6>
+                                <h6>Low Stock Items: <span class="text-warning">${dashboardData.low_stock_items}</span></h6>
+                            </div>
+                            <div class="col-md-6">
+                                ${dashboardData.top_products ? 
+                                    '<h6>Top Selling Products:</h6><ul>' +
+                                    dashboardData.top_products.map(p => `<li>${p.name} (${p.sold} sold)</li>`).join('') +
+                                    '</ul>' : ''}
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'cost':
+                    titleElement.textContent = 'Investment Details';
+                    bodyElement.innerHTML = `
+                        <h6>Total Investment (Cost Price): <span class="text-warning">₹${dashboardData.total_inventory_cost.toLocaleString('en-IN')}</span></h6>
+                        <p class="text-muted">This represents the total cost price of all products in inventory.</p>
+                    `;
+                    break;
+                case 'value':
+                    titleElement.textContent = 'Inventory Value Details';
+                    bodyElement.innerHTML = `
+                        <h6>Total Inventory Value (Selling Price): <span class="text-info">₹${dashboardData.total_inventory_value.toLocaleString('en-IN')}</span></h6>
+                        <p class="text-muted">This represents the total selling price value of all products in stock.</p>
+                    `;
+                    break;
+                case 'profit':
+                    titleElement.textContent = 'Potential Profit Details';
+                    bodyElement.innerHTML = `
+                        <h6>Potential Profit: <span class="text-success">₹${dashboardData.potential_profit.toLocaleString('en-IN')}</span></h6>
+                        <p class="text-muted">This is the potential profit if all inventory is sold at MRP (before discounts and taxes).</p>
+                        <small class="text-warning">⚠️ Actual profit will be less due to merchant discounts, taxes, and other costs.</small>
+                    `;
+                    break;
+            }
+
+            modal.show();
+        }
+
+        // Placeholder functions for customer edit/delete
+        function editCustomer(customerId) {
+            showAlert('Customer edit feature coming soon!', 'info');
+        }
+
+        function deleteCustomer(customerId) {
+            if (confirm('Are you sure you want to remove this customer?')) {
+                fetch(`/api/customers/${customerId}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert('Customer removed successfully', 'success');
+                        loadCustomers();
+                        loadDashboardStats();
+                    } else {
+                        showAlert('Error removing customer: ' + data.error, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Error removing customer', 'danger');
+                });
+            }
+        }
+    </script>
+</body>
+</html>
